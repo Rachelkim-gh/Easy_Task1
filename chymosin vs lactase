@@ -1,0 +1,701 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNAH1RKtQvoj+55Hp2AAvVb",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Rachelkim-gh/Easy_Task1/blob/master/chymosin%20vs%20lactase\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "TXv9DIekfWgu",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "155beadb-dcbb-4209-9631-9123a6528dc8"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting biopython\n",
+            "  Downloading biopython-1.88-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (13 kB)\n",
+            "Requirement already satisfied: numpy in /usr/local/lib/python3.12/dist-packages (from biopython) (2.0.2)\n",
+            "Downloading biopython-1.88-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m3.2/3.2 MB\u001b[0m \u001b[31m32.7 MB/s\u001b[0m eta \u001b[36m0:00:00\u001b[0m\n",
+            "\u001b[?25hInstalling collected packages: biopython\n",
+            "Successfully installed biopython-1.88\n"
+          ]
+        }
+      ],
+      "source": [
+        "!pip install biopython"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from Bio import Entrez\n",
+        "from Bio import SeqIO\n",
+        "from Bio.SeqUtils.ProtParam import ProteinAnalysis"
+      ],
+      "metadata": {
+        "id": "R_yQAefoUoWI"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "Entrez.email = \"nanamarachel@gmail.com\""
+      ],
+      "metadata": {
+        "id": "1j8Qw5enVa9r"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Define a chymosin_id, though it won't be used directly in the esearch/efetch flow\n",
+        "chymosin_id = \"CAA25586.1\" # Example ID, replace if a specific one is intended\n",
+        "\n",
+        "# First, search for chymosin proteins to get relevant IDs.\n",
+        "# db should be 'protein', and 'term' is used for the search query.\n",
+        "handle_search = Entrez.esearch(db=\"protein\", term=\"chymosin AND Bos taurus[orgn]\", retmax=\"1\") # Limiting to 1 for example (Bovine chymosin)\n",
+        "record_search = Entrez.read(handle_search)\n",
+        "handle_search.close()\n",
+        "\n",
+        "if record_search[\"IdList\"]:\n",
+        "    protein_id = record_search[\"IdList\"][0]\n",
+        "    # Now, use efetch to retrieve the FASTA record for the obtained protein_id.\n",
+        "    handle_fetch = Entrez.efetch(db=\"protein\", id=protein_id, rettype=\"fasta\", retmode=\"text\")\n",
+        "    record = SeqIO.read(handle_fetch, \"fasta\")\n",
+        "    handle_fetch.close()\n",
+        "\n",
+        "    print(record.description)\n",
+        "    print(\"Sequence length:\", len(record.seq))\n",
+        "else:\n",
+        "    print(\"No chymosin protein found.\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "I0MbCBTcVwrX",
+        "outputId": "d6f80ed3-d787-470e-8ad2-9a63bec750c1"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "sp|P00794.3|CHYM_BOVIN RecName: Full=Chymosin; AltName: Full=Preprorennin; Flags: Precursor\n",
+            "Sequence length: 381\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "ebad624c",
+        "outputId": "9aa10b11-5607-42ab-bd60-4a0b7c6301e5"
+      },
+      "source": [
+        "chymosin_sequence = str(record.seq)\n",
+        "print(\"First 30 amino acids of Chymosin:\")\n",
+        "print(chymosin_sequence[:30])"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "First 30 amino acids of Chymosin:\n",
+            "MRCLVVLLAVFALSQGAEITRIPLYKGKSL\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "id": "0ed1f27d"
+      },
+      "source": [
+        "chymosin_analysis = ProteinAnalysis(chymosin_sequence)"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "d35d6717",
+        "outputId": "bc4dc126-221b-45d6-bafc-74dbfc484800"
+      },
+      "source": [
+        "chymosin_molecular_weight = chymosin_analysis.molecular_weight()\n",
+        "print(\"Chymosin molecular weight:\", round(chymosin_molecular_weight, 2), \"Da\")"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin molecular weight: 42179.17 Da\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2896f351",
+        "outputId": "97b049a2-a27f-47d8-b933-bbddcc839019"
+      },
+      "source": [
+        "chymosin_pI = chymosin_analysis.isoelectric_point()\n",
+        "print(\"Chymosin Isoelectric point (pI):\", round(chymosin_pI, 2))"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin Isoelectric point (pI): 4.9\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "46ba8a40",
+        "outputId": "419f19af-89ee-48cd-fe1d-de5f141dca9e"
+      },
+      "source": [
+        "chymosin_gravy = chymosin_analysis.gravy()\n",
+        "print(\"Chymosin GRAVY score:\", round(chymosin_gravy, 3))"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin GRAVY score: -0.087\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "e15b805b",
+        "outputId": "52d2bea4-a0ce-4cb2-9823-ad27ca70e7f2"
+      },
+      "source": [
+        "chymosin_instability_index = chymosin_analysis.instability_index()\n",
+        "print(\"Chymosin instability index:\", round(chymosin_instability_index, 2))"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin instability index: 37.84\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "21ab65d2"
+      },
+      "source": [
+        "### Interpretation of Chymosin Analysis:\n",
+        "*   **Molecular Weight**: A fundamental property related to the size of the protein.\n",
+        "*   **Isoelectric Point (pI)**: The pH at which the protein has no net electrical charge. This is important for protein separation techniques.\n",
+        "*   **GRAVY (Grand Average of Hydropathicity) Score**: Measures the hydrophobicity of the protein. A negative score indicates a hydrophilic protein, suggesting it is likely soluble in water. A positive score indicates a hydrophobic protein.\n",
+        "*   **Instability Index**: Predicts the stability of the protein in a test tube. A value greater than 40 suggests an unstable protein, while a value less than 40 suggests a stable protein."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "b6c8a17f",
+        "outputId": "348c7512-576a-4981-d59b-9e7285b03360"
+      },
+      "source": [
+        "print(\"----- Chymosin Protein Analysis Summary -----\")\n",
+        "print(\"Protein:\", record.description)\n",
+        "print(\"Length:\", len(chymosin_sequence), \"amino acids\")\n",
+        "print(\"Molecular weight:\", round(chymosin_molecular_weight, 2), \"Da\")\n",
+        "print(\"Isoelectric point (pI):\", round(chymosin_pI, 2))\n",
+        "print(\"GRAVY score:\", round(chymosin_gravy, 3))\n",
+        "print(\"Instability index:\", round(chymosin_instability_index, 2))\n",
+        "print(\"First 30 amino acids:\", chymosin_sequence[:30])"
+      ],
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "----- Chymosin Protein Analysis Summary -----\n",
+            "Protein: sp|P00794.3|CHYM_BOVIN RecName: Full=Chymosin; AltName: Full=Preprorennin; Flags: Precursor\n",
+            "Length: 381 amino acids\n",
+            "Molecular weight: 42179.17 Da\n",
+            "Isoelectric point (pI): 4.9\n",
+            "GRAVY score: -0.087\n",
+            "Instability index: 37.84\n",
+            "First 30 amino acids: MRCLVVLLAVFALSQGAEITRIPLYKGKSL\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"First 30 amino acids of Chymosin:\")\n",
+        "print(chymosin_sequence[:30])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "c8eE59gdZDRz",
+        "outputId": "f5c445d2-fa43-4e64-a4a8-4011483f084f"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "First 30 amino acids of Chymosin:\n",
+            "MRCLVVLLAVFALSQGAEITRIPLYKGKSL\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "chymosin_analysis_recheck = ProteinAnalysis(chymosin_sequence)"
+      ],
+      "metadata": {
+        "id": "qLstadasZfjl"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Chymosin molecular weight:\", round(chymosin_molecular_weight, 2), \"Da\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "LmHQhfqtaEe6",
+        "outputId": "f1126658-73d5-4c98-fd7b-a79b95287f84"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin molecular weight: 42179.17 Da\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Chymosin Isoelectric point (pI):\", round(chymosin_pI, 2))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "gzXBNhCOaaYo",
+        "outputId": "959229ac-19ec-4bae-abb9-4689d0329a34"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin Isoelectric point (pI): 4.9\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Chymosin GRAVY score:\", round(chymosin_gravy, 3))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "6kHabO92aulu",
+        "outputId": "0fca99ea-51d1-41b3-b167-b6af24fe18f2"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin GRAVY score: -0.087\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Chymosin instability index:\", round(chymosin_instability_index, 2))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "s5Ah6gAObAK-",
+        "outputId": "21d12da8-20c0-4e66-a8ea-f03ef3483fbf"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Chymosin instability index: 37.84\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"----- Chymosin Protein Analysis Summary -----\")\n",
+        "print(\"Protein:\", record.description)\n",
+        "print(\"Length:\", len(chymosin_sequence), \"amino acids\")\n",
+        "print(\"Molecular weight:\", round(chymosin_molecular_weight, 2), \"Da\")\n",
+        "print(\"Isoelectric point (pI):\", round(chymosin_pI, 2))\n",
+        "print(\"GRAVY score:\", round(chymosin_gravy, 3))\n",
+        "print(\"Instability index:\", round(chymosin_instability_index, 2))\n",
+        "print(\"First 30 amino acids:\", chymosin_sequence[:30])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DDqbQ5JJbs01",
+        "outputId": "a2b5a0c0-8fc1-4cf3-e2c9-2bff74642f7b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "----- Chymosin Protein Analysis Summary -----\n",
+            "Protein: sp|P00794.3|CHYM_BOVIN RecName: Full=Chymosin; AltName: Full=Preprorennin; Flags: Precursor\n",
+            "Length: 381 amino acids\n",
+            "Molecular weight: 42179.17 Da\n",
+            "Isoelectric point (pI): 4.9\n",
+            "GRAVY score: -0.087\n",
+            "Instability index: 37.84\n",
+            "First 30 amino acids: MRCLVVLLAVFALSQGAEITRIPLYKGKSL\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "chymosin = {\n",
+        "    \"Length\": 381,\n",
+        "    \"Molecular weight\": 42179.17,\n",
+        "    \"pI\": 4.9,\n",
+        "    \"GRAVY\": -0.087,\n",
+        "    \"Instability index\": 37.84\n",
+        "}\n",
+        "\n",
+        "lactase = {\n",
+        "    \"Length\": 1927,\n",
+        "    \"Molecular weight\": 218569.90,\n",
+        "    \"pI\": 5.9,\n",
+        "    \"GRAVY\": -0.362,\n",
+        "    \"Instability index\": 41.09\n",
+        "}"
+      ],
+      "metadata": {
+        "id": "ir9lvK1liIsl"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Property                 Chymosin       Human Lactase\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "for property_name in chymosin:\n",
+        "    print(\n",
+        "        f\"{property_name:<25} \"\n",
+        "        f\"{chymosin[property_name]:<14} \"\n",
+        "        f\"{lactase[property_name]}\"\n",
+        "    )"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DBLvNvuqiMZe",
+        "outputId": "2ee99be5-cee6-4610-efcb-eb50850a18f7"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Property                 Chymosin       Human Lactase\n",
+            "------------------------------------------------------------\n",
+            "Length                    381            1927\n",
+            "Molecular weight          42179.17       218569.9\n",
+            "pI                        4.9            5.9\n",
+            "GRAVY                     -0.087         -0.362\n",
+            "Instability index         37.84          41.09\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Property                 Chymosin       Human Lactase\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "for property_name in chymosin:\n",
+        "    print(\n",
+        "        f\"{property_name:<25} \"\n",
+        "        f\"{chymosin[property_name]:<14} \"\n",
+        "        f\"{lactase[property_name]}\"\n",
+        "    )"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "2QKLeTYwit45",
+        "outputId": "03191831-2cf7-49b4-cfd4-526ad3e429f5"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Property                 Chymosin       Human Lactase\n",
+            "------------------------------------------------------------\n",
+            "Length                    381            1927\n",
+            "Molecular weight          42179.17       218569.9\n",
+            "pI                        4.9            5.9\n",
+            "GRAVY                     -0.087         -0.362\n",
+            "Instability index         37.84          41.09\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "chymosin[property_name]"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "3Wjx_40Ji3se",
+        "outputId": "be8819d8-e8f1-461c-8c05-314b42a5642c"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "37.84"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 50
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "lactase[property_name]"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "LsmiKRq-i71W",
+        "outputId": "a117e98a-35dc-47db-c08d-a4a6147a3e60"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "41.09"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 51
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "if chymosin[\"Length\"] > lactase[\"Length\"]:\n",
+        "    print(\"Chymosin is longer.\")\n",
+        "else:\n",
+        "    print(\"Human lactase is longer.\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "32vXuOLijCno",
+        "outputId": "a355debd-4d55-454d-dee6-3e6aca0f81b9"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Human lactase is longer.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "difference = lactase[\"Length\"] - chymosin[\"Length\"]\n",
+        "\n",
+        "print(\"Difference in length:\", difference, \"amino acids\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "qrspWfufjFjM",
+        "outputId": "1d0b9079-26cc-4792-c61a-64013599939a"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Difference in length: 1546 amino acids\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "weight_difference = lactase[\"Molecular weight\"] - chymosin[\"Molecular weight\"]\n",
+        "\n",
+        "print(\"Molecular weight difference:\", round(weight_difference, 2), \"Da\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "wj9_-ny7jLvY",
+        "outputId": "bac53684-3500-4777-be24-575312348a20"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Molecular weight difference: 176390.73 Da\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
